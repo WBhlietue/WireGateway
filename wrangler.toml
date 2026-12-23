@@ -1,0 +1,39 @@
+name = "wiregateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+routes = [
+  { pattern = "wiretlg.atlas88.space", custom_domain = true }
+]
+
+[vars]
+WIRE_BASE_URL = "https://api.wire.mn"
+PUBLIC_BASE_URL = "https://wiretlg.atlas88.space"
+
+# Shared D1 database (the account is at the free-plan limit of 10 databases).
+# Every gateway table is prefixed with wg_ so it never touches other apps' tables.
+[[d1_databases]]
+binding = "DB"
+database_name = "atlas-apps"
+database_id = "43ea96f0-f302-4600-97b7-d8932a8a8168"
+migrations_dir = "migrations"
+migrations_table = "wg_migrations"
+
+# Retry webhook deliveries and re-sync pending payments.
+[triggers]
+crons = ["* * * * *"]
+
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[observability]
+enabled = true
+
+# Secrets (set with `wrangler secret put`, never committed):
+#   WIRE_API_KEY         wire.mn project secret key (sk_live_...)
+#   WIRE_WEBHOOK_SECRET  wire.mn webhook endpoint signing secret (whsec_...)
+#   ADMIN_PASSWORD       admin panel password
