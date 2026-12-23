@@ -115,7 +115,8 @@ api.post("/payments", async (c) => {
         amount,
         ...(description ? { description } : {}),
         metadata: { gateway_payment_id: id, project: project.slug, ...(order_id ? { order_id } : {}) },
-        ...(expires_in ? { expires_at: t + expires_in } : {}),
+        // wire.mn requires 5 min..24 h from its own clock; keep a margin at both ends for clock skew.
+        ...(expires_in ? { expires_at: now() + Math.min(Math.max(expires_in, 330), 86370) } : {}),
       },
       `wg-${id}-pi`,
     );
